@@ -37,18 +37,33 @@ async function downloadDocPDF(filename) {
   const jspdf = window.jspdf || (window.jsPDF ? { jsPDF: window.jsPDF } : null);
   if (window.html2canvas && jspdf && jspdf.jsPDF) {
     try {
-      const canvas = await window.html2canvas(el, { scale: 2, backgroundColor: '#F3EFE7', useCORS: true, logging: false });
-      const imgData = canvas.toDataURL('image/jpeg', 0.95);
+      const ivory = '#F3EFE7';
+      const canvas = await window.html2canvas(el, { scale: 2, backgroundColor: ivory, useCORS: true, logging: false });
       const pdf = new jspdf.jsPDF({ unit: 'pt', format: 'a4', compress: true });
       const pw = pdf.internal.pageSize.getWidth();
       const ph = pdf.internal.pageSize.getHeight();
       const iw = pw;
       const ih = canvas.height * (pw / canvas.width);
+      const fillPage = () => {
+        pdf.setFillColor(243, 239, 231);
+        pdf.rect(0, 0, pw, ph, 'F');
+      };
       if (ih <= ph + 1) {
-        pdf.addImage(imgData, 'JPEG', 0, 0, iw, ih);
+        const minH = Math.ceil(canvas.width * (ph / pw));
+        const page = document.createElement('canvas');
+        page.width = canvas.width;
+        page.height = Math.max(canvas.height, minH);
+        const ctx = page.getContext('2d');
+        ctx.fillStyle = ivory;
+        ctx.fillRect(0, 0, page.width, page.height);
+        ctx.drawImage(canvas, 0, 0);
+        fillPage();
+        pdf.addImage(page.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, iw, ph);
       } else {
+        const imgData = canvas.toDataURL('image/jpeg', 0.95);
         let pos = 0, remaining = ih;
         while (remaining > 0) {
+          fillPage();
           pdf.addImage(imgData, 'JPEG', 0, pos, iw, ih);
           remaining -= ph;
           if (remaining > 0) { pdf.addPage(); pos -= ph; }
