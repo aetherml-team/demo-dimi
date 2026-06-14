@@ -1,0 +1,8 @@
+node_modules
+public
+decoded
+app_extracted.html
+ext_resources.json
+.git
+.DS_Store
+*.log

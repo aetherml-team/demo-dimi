@@ -1,0 +1,14 @@
+{
+  "name": "eternus-atelier-os",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Eternus — luxury wedding atelier OS. Static site unbundled from a self-contained artifact, deployable on Vercel.",
+  "scripts": {
+    "build": "node build.js",
+    "dev": "node build.js && node serve.js",
+    "serve": "node serve.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
